@@ -1,0 +1,20 @@
+name: Sponsor slot
+description: Ask about sponsoring one of the four slots.
+title: "Sponsor slot: "
+labels: ["sponsor"]
+body:
+  - type: markdown
+    attributes:
+      value: See [SPONSORS.md](https://github.com/yognrg/Saathvan/blob/main/SPONSORS.md) for how the strip works and what we never do.
+  - type: input
+    id: company
+    attributes:
+      label: Company or product
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: How should we reach you?
+    validations:
+      required: true

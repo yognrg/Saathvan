@@ -1,0 +1,78 @@
+/* Saathvan design tokens. Values come straight from the PRD's design requirements.
+   Strict black and white; only media and sponsor logos bring colour. */
+
+:root {
+  /* Colour (light) */
+  --color-bg: #ffffff;
+  --color-surface: #f6f6f6;
+  --color-surface-hover: #eeeeee;
+  --color-surface-pressed: #e2e2e2;
+  --color-border: #e2e2e2;
+  --color-text: #000000;
+  --color-text-secondary: #545454;
+  --color-primary: #000000;
+  --color-on-primary: #ffffff;
+  --color-error: #c4121f;
+  --color-focus: #000000;
+  --color-scrim: rgba(0, 0, 0, 0.5);
+
+  /* Type: Satoshi, falling back to the system sans serif */
+  --font-sans: "Satoshi", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-display: 900 36px/44px var(--font-sans);
+  --text-heading: 700 24px/32px var(--font-sans);
+  --text-body: 400 16px/24px var(--font-sans);
+  --text-label: 700 14px/20px var(--font-sans);
+  --text-caption: 500 12px/16px var(--font-sans);
+
+  /* Spacing steps on a 4 px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Shape */
+  --radius-card: 8px;
+  --radius-pill: 999px;
+  --control-height: 44px;
+  --icon-size: 24px;
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+
+  /* Shadows only on menus and dialogs */
+  --shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.16);
+
+  /* Motion: 150 to 250 ms, ease out */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #000000;
+  --color-surface: #141414;
+  --color-surface-hover: #1f1f1f;
+  --color-surface-pressed: #2a2a2a;
+  --color-border: #333333;
+  --color-text: #ffffff;
+  --color-text-secondary: #afafaf;
+  --color-primary: #ffffff;
+  --color-on-primary: #000000;
+  --color-error: #ff6b6b;
+  --color-focus: #ffffff;
+  --color-scrim: rgba(0, 0, 0, 0.7);
+  --shadow-overlay: 0 8px 32px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

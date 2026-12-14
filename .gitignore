@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+out/
+target/
+app/src-tauri/gen/
+*.log
+.DS_Store
+.env*
+!.env.example
+# Satoshi is fetched from Fontshare at runtime; never commit font files.
+*.woff
+*.woff2
+*.otf
+*.ttf
