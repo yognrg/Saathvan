@@ -27,7 +27,7 @@ export default function Home() {
         </a>
         <nav>
           <a href={REPO}>GitHub</a>
-          <a className="btn btn-primary" href={RELEASES}>
+          <a className="btn btn-primary btn-sm" href={RELEASES}>
             Download
           </a>
         </nav>
@@ -58,7 +58,7 @@ export default function Home() {
             ["4", "Open the file", "Saved straight to your computer, with a credit to the creator."],
           ].map(([n, title, body]) => (
             <div className="step" key={n}>
-              <span className="num">{n}</span>
+              <span className="num">0{n}</span>
               <h3>{title}</h3>
               <p>{body}</p>
             </div>
@@ -67,7 +67,7 @@ export default function Home() {
 
         <section className="split">
           <div>
-            <h2>Works with</h2>
+            <p className="overline">Works with</p>
             <ul className="tags">
               {PLATFORMS.map((p) => (
                 <li key={p}>{p}</li>
@@ -80,7 +80,7 @@ export default function Home() {
             </ul>
           </div>
           <div>
-            <h2>Saves</h2>
+            <p className="overline">Saves</p>
             <dl className="types">
               {TYPES.map(([k, v]) => (
                 <div key={k}>
@@ -120,7 +120,10 @@ export default function Home() {
 
       <footer>
         <div className="sponsors">
-          <p className="caption">Sponsored by</p>
+          <div className="sponsors-head">
+            <p className="overline">Sponsored by</p>
+            <a href={SPONSOR_CONTACT}>Advertise here ↗</a>
+          </div>
           <div className="strip">
             {SPONSORS.map((s, i) =>
               s ? (
@@ -128,7 +131,7 @@ export default function Home() {
                   <img src={s.logo} alt={s.name} />
                 </a>
               ) : (
-                <a key={i} className="slot" href={SPONSOR_CONTACT}>
+                <a key={i} className="slot open" href={SPONSOR_CONTACT}>
                   Your logo here
                 </a>
               ),

@@ -45,8 +45,8 @@ export function SettingRow({ title, description, children, id }: { title: string
   return (
     <div className="setting" id={id}>
       <div className="setting-text">
-        <p className="t-label">{title}</p>
-        {description && <div className="t-caption t-secondary">{description}</div>}
+        <p className="t-title">{title}</p>
+        {description && <div className="t-caption t-muted">{description}</div>}
       </div>
       <div>{children}</div>
     </div>
@@ -130,7 +130,7 @@ export function Toasts({ toasts }: { toasts: ToastMessage[] }) {
 
 export function ErrorText({ children }: { children: ReactNode }) {
   return (
-    <div className="inline-error t-body" role="alert">
+    <div className="inline-error t-small" role="alert">
       <Icon name="alert" />
       <div>{children}</div>
     </div>

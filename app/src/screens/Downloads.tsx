@@ -36,9 +36,11 @@ export function Downloads({ api, jobs, tab, onTab, onPasteNew, onClearFinished, 
         <section id="panel-queue" role="tabpanel" aria-labelledby="tab-queue">
           {jobs.length === 0 ? (
             <div className="empty">
-              <Icon name="download" />
-              <p className="t-label">Nothing downloading</p>
-              <p className="t-body t-secondary">Paste a link on Home and your downloads will show up here.</p>
+              <span className="icon-tile">
+                <Icon name="download" />
+              </span>
+              <p className="t-title">Nothing downloading</p>
+              <p className="t-small t-muted">Paste a link and your downloads will show up here.</p>
               <Button variant="primary" onClick={onPasteNew}>
                 Paste a link
               </Button>
@@ -93,7 +95,7 @@ function JobRow({ job, api, toast }: { job: Job; api: Api; toast: (t: string) =>
       <div className="row-main">
         <div className="row-title">
           <span className="tag">{PLATFORM_NAMES[job.platform]}</span>
-          <span className="t-label" title={job.title}>
+          <span className="t-title" title={job.title}>
             {job.title}
           </span>
         </div>
@@ -116,7 +118,7 @@ function JobRow({ job, api, toast }: { job: Job; api: Api; toast: (t: string) =>
             </div>
           </div>
         ) : (
-          <p className="t-caption t-secondary row-meta" aria-live={active ? "polite" : undefined}>
+          <p className="t-caption t-muted row-meta" aria-live={active ? "polite" : undefined}>
             {status}
             {job.status === "done" && primaryFile && <span>{fileName(primaryFile)}</span>}
           </p>
@@ -168,11 +170,11 @@ function History({ api, toast }: { api: Api; toast: (t: string) => void }) {
           <span className="sr-only">Search history</span>
           <input type="search" placeholder="Search by title, creator or link" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        <Button variant="ghost" icon="trash" onClick={() => setConfirm(true)} disabled={!entries?.length && !query}>
+        <Button variant="ghost" size="sm" icon="trash" onClick={() => setConfirm(true)} disabled={!entries?.length && !query}>
           Clear history
         </Button>
       </div>
-      <p className="t-caption t-secondary" style={{ marginBottom: 16 }}>
+      <p className="t-caption t-muted" style={{ marginBottom: 16 }}>
         History is stored only on this computer. Clearing it doesn't delete your files.
       </p>
 
@@ -180,9 +182,11 @@ function History({ api, toast }: { api: Api; toast: (t: string) => void }) {
         <div className="skeleton" style={{ height: 72 }} />
       ) : entries.length === 0 ? (
         <div className="empty">
-          <Icon name="search" />
-          <p className="t-label">{query ? "No matches" : "No history yet"}</p>
-          <p className="t-body t-secondary">{query ? "Try another word from the title, creator or link." : "Finished downloads are listed here."}</p>
+          <span className="icon-tile">
+            <Icon name="history" />
+          </span>
+          <p className="t-title">{query ? "No matches" : "No history yet"}</p>
+          <p className="t-small t-muted">{query ? "Try another word from the title, creator or link." : "Finished downloads are listed here."}</p>
         </div>
       ) : (
         <div className="list">
@@ -191,11 +195,11 @@ function History({ api, toast }: { api: Api; toast: (t: string) => void }) {
               <div className="row-main">
                 <div className="row-title">
                   <span className="tag">{PLATFORM_NAMES[h.platform]}</span>
-                  <span className="t-label" title={h.title}>
+                  <span className="t-title" title={h.title}>
                     {h.title}
                   </span>
                 </div>
-                <p className="t-caption t-secondary row-meta">
+                <p className="t-caption t-muted row-meta">
                   {h.creator && <span>{h.creator}</span>}
                   <span>{new Date(h.finishedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span>
                   <span>{h.files.length} file{h.files.length === 1 ? "" : "s"}</span>
@@ -250,7 +254,7 @@ function History({ api, toast }: { api: Api; toast: (t: string) => void }) {
             </>
           }
         >
-          <p className="t-body t-secondary">This removes the list of past downloads from this computer. Your saved files stay where they are.</p>
+          <p className="t-small t-secondary">This removes the list of past downloads from this computer. Your saved files stay where they are.</p>
         </Dialog>
       )}
     </>

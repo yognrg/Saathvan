@@ -58,14 +58,15 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
 
   return (
     <div className="screen settings">
-      <h1 className="t-heading" style={{ marginBottom: 24 }}>
+      <h1 className="t-heading" style={{ marginBottom: 20 }}>
         Settings
       </h1>
 
       <section aria-labelledby="s-saving">
-        <h2 className="t-label t-secondary" id="s-saving">
+        <h2 className="t-overline" id="s-saving">
           Saving
         </h2>
+        <div className="list">
         <SettingRow title="Save folder" description={<span className="path" title={settings.saveFolder}>{settings.saveFolder}</span>}>
           <div className="row-actions">
             <Button size="sm" onClick={() => api.openSaveFolder()}>
@@ -112,12 +113,14 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
         <SettingRow title="Save source credit" description="Writes a small text file with the creator and link next to each download.">
           <Switch label="Save source credit" checked={settings.saveCredit} onChange={(v) => set({ saveCredit: v })} />
         </SettingRow>
+        </div>
       </section>
 
       <section aria-labelledby="s-look">
-        <h2 className="t-label t-secondary" id="s-look">
+        <h2 className="t-overline" id="s-look">
           Appearance
         </h2>
+        <div className="list">
         <SettingRow title="Theme">
           <div className="chips" role="group" aria-label="Theme">
             {(["system", "light", "dark"] as const).map((t) => (
@@ -127,12 +130,14 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
             ))}
           </div>
         </SettingRow>
+        </div>
       </section>
 
       <section aria-labelledby="s-engines">
-        <h2 className="t-label t-secondary" id="s-engines">
+        <h2 className="t-overline" id="s-engines">
           Updates
         </h2>
+        <div className="list">
         <SettingRow title="Update engines automatically" description="Platform fixes arrive without reinstalling Saathvan. Checked each time the app opens.">
           <Switch label="Update engines automatically" checked={settings.autoUpdateEngines} onChange={(v) => set({ autoUpdateEngines: v })} />
         </SettingRow>
@@ -153,22 +158,24 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
             <span className={`tag ${e.source === "missing" ? "" : "tag-solid"}`}>{e.source === "missing" ? "Missing" : "Ready"}</span>
           </SettingRow>
         ))}
-        <div style={{ display: "flex", gap: 12, alignItems: "center", paddingTop: 16 }}>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "16px 0", borderTop: "1px solid var(--color-border)" }}>
           <Button variant="primary" icon="retry" busy={updating} disabled={updating} onClick={updateEngines}>
             {updating ? "Updating engines…" : "Update engines"}
           </Button>
         </div>
         {updateError && (
-          <div style={{ marginTop: 12 }}>
+          <div style={{ paddingBottom: 16 }}>
             <ErrorText>{updateError}</ErrorText>
           </div>
         )}
+        </div>
       </section>
 
       <section aria-labelledby="s-privacy">
-        <h2 className="t-label t-secondary" id="s-privacy">
+        <h2 className="t-overline" id="s-privacy">
           Privacy
         </h2>
+        <div className="list">
         <SettingRow title="Keep download history" description="Stored only on this computer. Never uploaded.">
           <Switch label="Keep download history" checked={settings.historyEnabled} onChange={(v) => set({ historyEnabled: v })} />
         </SettingRow>
@@ -180,12 +187,14 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
         <SettingRow title="Suggest links from the clipboard" description="When Saathvan opens, offer a link you copied. Off by default.">
           <Switch label="Suggest links from the clipboard" checked={settings.clipboardSuggestion} onChange={(v) => set({ clipboardSuggestion: v })} />
         </SettingRow>
+        </div>
       </section>
 
       <section aria-labelledby="s-login">
-        <h2 className="t-label t-secondary" id="s-login">
+        <h2 className="t-overline" id="s-login">
           Optional login
         </h2>
+        <div className="list">
         <SettingRow
           title="Use my browser's sign-in"
           description="Only for posts you can already see, such as stories. Saathvan reads the sign-in from your browser on this computer and never sends it anywhere else."
@@ -208,12 +217,14 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
             </select>
           )}
         </SettingRow>
+        </div>
       </section>
 
       <section aria-labelledby="s-about">
-        <h2 className="t-label t-secondary" id="s-about">
+        <h2 className="t-overline" id="s-about">
           About
         </h2>
+        <div className="list">
         <SettingRow title="Saathvan 0.1.0" description="Free and open source under GPL 3.0. Downloads run on your computer; nothing passes through our servers.">
           <Button size="sm" icon="external" onClick={() => api.openUrl(REPO)}>
             Source code
@@ -224,9 +235,10 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
             Open GitHub Issues
           </Button>
         </SettingRow>
-        <SettingRow title="Permission notice" description="Download only what you own or have permission to use. Saathvan never bypasses DRM, paywalls or private accounts." >
+        <SettingRow title="Permission notice" description="Download only what you own or have permission to use. Saathvan never bypasses DRM, paywalls or private accounts.">
           <span />
         </SettingRow>
+        </div>
       </section>
 
       {loginBrowser && (
@@ -248,7 +260,7 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
             </>
           }
         >
-          <ul className="t-body">
+          <ul className="t-small t-secondary">
             <li>Saathvan will use the account you're signed in to in that browser.</li>
             <li>Platforms may limit or restrict accounts that download a lot. Use this sparingly.</li>
             <li>Only save posts you're allowed to keep. Private and paid content stays off limits.</li>
@@ -277,7 +289,7 @@ export function Settings({ api, settings, engines, onChange, onEngines, toast }:
             </>
           }
         >
-          <p className="t-body t-secondary">Your saved files stay where they are.</p>
+          <p className="t-small t-secondary">Your saved files stay where they are.</p>
         </Dialog>
       )}
     </div>

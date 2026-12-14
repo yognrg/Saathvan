@@ -81,7 +81,8 @@ export function Home({ api, loading, error, offline, initialText, clipboardSugge
         <header>
           <h1 className="t-display">Paste a link. Keep the file.</h1>
           <p className="t-body t-secondary">
-            Save the video, photos, thumbnail, audio, subtitles or text from a public post. Everything downloads straight to your computer.
+            Save the video, photos, thumbnail, audio, subtitles or text from a public post.{" "}
+            <span className="t-strong">Free, no ads, no sign-up</span> — everything downloads straight to your computer.
           </p>
         </header>
 
@@ -93,11 +94,11 @@ export function Home({ api, loading, error, offline, initialText, clipboardSugge
         >
           <label className="field paste" data-invalid={!!error && !loading}>
             <Icon name="link" />
-            <span className="sr-only">Post link</span>
             <input
               ref={inputRef}
               type="text"
               inputMode="url"
+              aria-label="Post link"
               autoComplete="off"
               spellCheck={false}
               placeholder="Paste a link to a post, video, board or playlist"
@@ -114,6 +115,7 @@ export function Home({ api, loading, error, offline, initialText, clipboardSugge
               aria-describedby="paste-status"
               disabled={loading}
             />
+            {!loading && !text.trim() && <kbd aria-hidden>Ctrl V</kbd>}
             {loading ? (
               <Button variant="secondary" onClick={onCancel} icon="close">
                 Cancel
@@ -128,13 +130,13 @@ export function Home({ api, loading, error, offline, initialText, clipboardSugge
 
         <div id="paste-status" aria-live="polite">
           {loading ? (
-            <div className="detected t-label">
+            <div className="detected t-small t-secondary">
               <span className="spinner" aria-hidden />
               Looking inside the {link?.platformName ?? "link"}…
             </div>
           ) : error ? (
             <ErrorText>
-              <p className="t-body">{error.message}</p>
+              <p className="t-small">{error.message}</p>
               {error.detail && (
                 <details className="details">
                   <summary>Details</summary>
@@ -145,7 +147,7 @@ export function Home({ api, loading, error, offline, initialText, clipboardSugge
           ) : link ? (
             <div className="detected">
               <span className="tag tag-solid">{link.platformName}</span>
-              {link.release !== "v1" && <span className="tag">Early</span>}
+              {link.release !== "v1" && <span className="tag">Early support</span>}
               {link.note && <span className="t-caption t-secondary">{link.note}</span>}
             </div>
           ) : suggestion ? (
@@ -160,12 +162,12 @@ export function Home({ api, loading, error, offline, initialText, clipboardSugge
               <Icon name="offline" /> You're offline. Connect to the internet to preview links.
             </div>
           ) : (
-            <p className="t-caption t-secondary">Tip: press Ctrl or Cmd + V anywhere on this screen.</p>
+            <p className="t-caption t-muted">Tip: press Ctrl or Cmd + V anywhere on this screen.</p>
           )}
         </div>
 
         <div className="platforms">
-          <p className="t-caption t-secondary">Works with</p>
+          <p className="t-overline">Works with</p>
           <div className="platform-list">
             {V1.map((p) => (
               <span className="tag" key={p}>
@@ -174,7 +176,7 @@ export function Home({ api, loading, error, offline, initialText, clipboardSugge
             ))}
             {EARLY.map((p) => (
               <span className="tag" key={p} title="Early support">
-                {p} <span className="t-secondary">· early</span>
+                {p} <span className="t-muted">· early</span>
               </span>
             ))}
           </div>

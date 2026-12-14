@@ -9,6 +9,7 @@ import { Preview } from "./screens/Preview";
 import { Downloads } from "./screens/Downloads";
 import { Settings } from "./screens/Settings";
 import { FirstRun } from "./screens/FirstRun";
+import { SPONSOR_CONTACT } from "./sponsors";
 
 type Screen = "home" | "preview" | "downloads" | "settings";
 
@@ -178,66 +179,134 @@ export function App({ api }: { api: Api }) {
   }
 
   const activeCount = jobs.filter((j) => j.status === "running" || j.status === "queued").length;
-  const nav = (target: Screen, label: string, icon: "download" | "queue" | "settings", badge?: number) => (
-    <Button variant="ghost" icon={icon} aria-current={screen === target || (target === "home" && screen === "preview") ? "page" : undefined} onClick={() => setScreen(target)}>
-      {label}
-      {badge ? <span className="badge" aria-label={`${badge} active`}>{badge}</span> : null}
-    </Button>
-  );
+  const isDark = settings.theme === "dark" || (settings.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  const go = (target: Screen, tab?: "queue" | "history") => {
+    if (tab) setDownloadsTab(tab);
+    setScreen(target);
+  };
+  const current = (target: Screen, tab?: "queue" | "history") =>
+    (target === screen || (target === "home" && screen === "preview")) && (!tab || tab === downloadsTab) ? "page" : undefined;
+
+  const crumbs: string[] =
+    screen === "home"
+      ? ["Paste a link"]
+      : screen === "preview"
+        ? ["Paste a link", probe?.link.platformName ?? "Preview"]
+        : screen === "downloads"
+          ? ["Downloads", downloadsTab === "queue" ? "Queue" : "History"]
+          : ["Settings"];
 
   return (
     <div className={`app ${screen === "preview" ? "has-actionbar" : ""}`}>
-      <header className="topbar">
-        <button type="button" className="brand" onClick={() => setScreen("home")} aria-label="Saathvan home">
+      <aside className="sidebar">
+        <button type="button" className="brand" onClick={() => go("home")} aria-label="Saathvan home">
           <img src="/logo.svg" alt="" />
           <span aria-hidden>Saathvan</span>
         </button>
         <nav className="nav" aria-label="Main">
-          {nav("home", "Paste", "download")}
-          {nav("downloads", "Downloads", "queue", activeCount)}
-          {nav("settings", "Settings", "settings")}
+          <button type="button" className="nav-item" aria-current={current("home")} onClick={() => go("home")}>
+            <Icon name="link" />
+            <span className="nav-label">Paste a link</span>
+          </button>
+          <button type="button" className="nav-item" aria-current={current("downloads", "queue")} onClick={() => go("downloads", "queue")}>
+            <Icon name="download" />
+            <span className="nav-label">Downloads</span>
+            {activeCount > 0 && (
+              <span className="count live" aria-label={`${activeCount} active`}>
+                {activeCount}
+              </span>
+            )}
+          </button>
+          <button type="button" className="nav-item" aria-current={current("downloads", "history")} onClick={() => go("downloads", "history")}>
+            <Icon name="history" />
+            <span className="nav-label">History</span>
+          </button>
+          <button type="button" className="nav-item" aria-current={current("settings")} onClick={() => go("settings")}>
+            <Icon name="settings" />
+            <span className="nav-label">Settings</span>
+          </button>
         </nav>
-      </header>
+        <div className="sidebar-foot">
+          <button type="button" className="nav-item" onClick={() => api.openUrl(SPONSOR_CONTACT)}>
+            <Icon name="megaphone" />
+            <span className="nav-label">Sponsor a slot</span>
+          </button>
+          <button type="button" className="nav-item" onClick={() => api.openUrl("https://github.com/yognrg/Saathvan/issues/new/choose")}>
+            <Icon name="bug" />
+            <span className="nav-label">Report a problem</span>
+          </button>
+        </div>
+      </aside>
 
-      <main className="main">
-        {!online && screen !== "home" && (
-          <div className="screen" style={{ paddingBottom: 0 }}>
-            <div className="banner" role="status">
-              <Icon name="offline" />
-              <span className="t-label">You're offline. Downloads will fail until you reconnect.</span>
+      <div className="content">
+        <header className="topbar">
+          <nav className="crumbs" aria-label="You are here">
+            {crumbs.map((c, i) =>
+              i === crumbs.length - 1 ? (
+                <span key={c} aria-current="page">
+                  {c}
+                </span>
+              ) : (
+                <span key={c} style={{ display: "contents" }}>
+                  <button type="button" onClick={() => go(i === 0 && screen === "preview" ? "home" : screen)}>
+                    {c}
+                  </button>
+                  <span aria-hidden>/</span>
+                </span>
+              ),
+            )}
+          </nav>
+          <Button
+            variant="ghost"
+            size="sm"
+            iconOnly
+            icon={isDark ? "sun" : "moon"}
+            onClick={() => saveSettings({ ...settings, theme: isDark ? "light" : "dark" })}
+          >
+            {isDark ? "Use light theme" : "Use dark theme"}
+          </Button>
+        </header>
+
+        <main className="main">
+          {!online && screen !== "home" && (
+            <div className="screen" style={{ paddingBottom: 0 }}>
+              <div className="banner" role="status">
+                <Icon name="offline" />
+                <span className="t-small">You're offline. Downloads will fail until you reconnect.</span>
+              </div>
             </div>
-          </div>
-        )}
-        {screen === "home" && (
-          <Home
-            api={api}
-            loading={probing}
-            error={probeError}
-            offline={!online}
-            initialText={lastText}
-            clipboardSuggestion={settings.clipboardSuggestion}
-            onSubmit={startProbe}
-            onCancel={cancelProbe}
-          />
-        )}
-        {screen === "preview" && probe && (
-          <Preview probe={probe} settings={effectiveSettings} hasFfmpeg={hasFfmpeg} onBack={() => setScreen("home")} onDownload={download} />
-        )}
-        {screen === "downloads" && (
-          <Downloads
-            api={api}
-            jobs={jobs}
-            tab={downloadsTab}
-            onTab={setDownloadsTab}
-            onPasteNew={() => setScreen("home")}
-            onClearFinished={() => api.clearFinishedJobs().then(() => api.listJobs()).then(setJobs)}
-            toast={toast}
-          />
-        )}
-        {screen === "settings" && (
-          <Settings api={api} settings={settings} engines={engines} onChange={saveSettings} onEngines={setEngines} toast={toast} />
-        )}
-      </main>
+          )}
+          {screen === "home" && (
+            <Home
+              api={api}
+              loading={probing}
+              error={probeError}
+              offline={!online}
+              initialText={lastText}
+              clipboardSuggestion={settings.clipboardSuggestion}
+              onSubmit={startProbe}
+              onCancel={cancelProbe}
+            />
+          )}
+          {screen === "preview" && probe && (
+            <Preview probe={probe} settings={effectiveSettings} hasFfmpeg={hasFfmpeg} onBack={() => setScreen("home")} onDownload={download} />
+          )}
+          {screen === "downloads" && (
+            <Downloads
+              api={api}
+              jobs={jobs}
+              tab={downloadsTab}
+              onTab={setDownloadsTab}
+              onPasteNew={() => setScreen("home")}
+              onClearFinished={() => api.clearFinishedJobs().then(() => api.listJobs()).then(setJobs)}
+              toast={toast}
+            />
+          )}
+          {screen === "settings" && (
+            <Settings api={api} settings={settings} engines={engines} onChange={saveSettings} onEngines={setEngines} toast={toast} />
+          )}
+        </main>
+      </div>
 
       <Toasts toasts={toasts} />
       {!settings.firstRunAccepted && <FirstRun onAccept={() => saveSettings({ ...settings, firstRunAccepted: true })} />}

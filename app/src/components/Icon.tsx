@@ -1,4 +1,4 @@
-// Saathvan's own 24 px line icons (2 px stroke, round caps).
+// Saathvan's own line icons: drawn on a 24 grid, shown at 18 px with a light stroke.
 
 const PATHS = {
   link: "M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5",
@@ -27,6 +27,14 @@ const PATHS = {
   offline: "M2 9a15 15 0 0 1 4.2-2.7M9.5 5.2A15 15 0 0 1 22 9M5 12.5a10 10 0 0 1 3.4-2M13 9.9a10 10 0 0 1 6 2.6M8.5 16a5 5 0 0 1 7 0M12 20v.01M3 3l18 18",
   stop: "M7 7h10v10H7z",
   heart: "M12 20s-7-4.4-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.6-9 9-9 9z",
+  plus: "M12 5v14M5 12h14",
+  sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  moon: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
+  history: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",
+  arrowUpRight: "M7 17 17 7M8 7h9v9",
+  megaphone: "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12",
+  bug: "M9 9V7a3 3 0 0 1 6 0v2M8 9h8a1 1 0 0 1 1 1v4a5 5 0 0 1-10 0v-4a1 1 0 0 1 1-1zM12 13v6M3 13h4M17 13h4M4 7l3 2M20 7l-3 2M4 20l3-2M20 20l-3-2",
+  chevronRight: "M9 6l6 6-6 6",
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -38,7 +46,7 @@ export function Icon({ name, label, className }: { name: IconName; label?: strin
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.75}
       strokeLinecap="round"
       strokeLinejoin="round"
       role={label ? "img" : undefined}

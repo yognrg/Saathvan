@@ -56,17 +56,17 @@ export function Preview({ probe, settings, hasFfmpeg, onBack, onDownload }: Prop
   return (
     <div className="screen">
       <div className="preview-head">
-        <Button variant="secondary" icon="back" iconOnly onClick={onBack} aria-keyshortcuts="Escape">
-          Back to paste
-        </Button>
-        <div className="preview-meta">
-          <h1 className="t-heading">{probe.title}</h1>
-          <p className="t-caption t-secondary">{meta.join(" · ")}</p>
+        <div>
+          <Button variant="ghost" size="sm" icon="back" onClick={onBack} aria-keyshortcuts="Escape">
+            Back
+          </Button>
         </div>
+        <h1 className="t-heading">{probe.title}</h1>
+        <p className="t-small t-muted">{meta.join(" · ")}</p>
       </div>
 
       <div className="toolbar">
-        <p className="t-label">Choose what to save</p>
+        <p className="t-overline">Choose what to save</p>
         <Button variant="ghost" size="sm" onClick={() => setSelected(allSelected ? new Set() : new Set(probe.items.map((i) => i.id)))}>
           {allSelected ? "Clear selection" : "Select all"}
         </Button>
@@ -91,9 +91,9 @@ export function Preview({ probe, settings, hasFfmpeg, onBack, onDownload }: Prop
       </div>
 
       <div className="actionbar">
-        <p className="t-label" aria-live="polite">
+        <p className="t-small t-strong" aria-live="polite">
           {selected.size} selected
-          {totalBytes ? <span className="t-secondary"> · about {formatBytes(totalBytes)}</span> : null}
+          {totalBytes ? <span className="t-muted"> · about {formatBytes(totalBytes)}</span> : null}
         </p>
         <div className="actions">
           <Button variant="secondary" onClick={() => onDownload(buildSelections(probe, new Set(probe.items.map((i) => i.id)), choices, settings))}>
@@ -160,10 +160,10 @@ function Tile({ item, selected, choice, settings, hasFfmpeg, onToggle, onChoose 
       </div>
       <div className="tile-body">
         <div>
-          <p className="t-label tile-title" title={item.title}>
+          <p className="t-title tile-title" title={item.title}>
             {item.title}
           </p>
-          {details.length > 0 && <p className="t-caption t-secondary">{details.join(" · ")}</p>}
+          {details.length > 0 && <p className="t-caption t-muted">{details.join(" · ")}</p>}
         </div>
 
         {item.formats.length > 1 && (
@@ -172,7 +172,7 @@ function Tile({ item, selected, choice, settings, hasFfmpeg, onToggle, onChoose 
               const unavailable = !hasFfmpeg && NEEDS_FFMPEG.has(f);
               return (
                 <Chip key={f} pressed={format === f} disabled={unavailable} onClick={() => onChoose({ format: f })} label={unavailable ? `${f} needs FFmpeg` : f}>
-                  {f}
+                  <span className="fmt">{f}</span>
                 </Chip>
               );
             })}
