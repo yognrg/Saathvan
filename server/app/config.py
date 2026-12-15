@@ -37,6 +37,9 @@ CACHE_DIR = os.environ.get("CACHE_DIR") or os.path.join(__import__("tempfile").g
 # preview reuses it instead of asking the platform again.
 PREVIEW_CACHE_MINUTES = _int("PREVIEW_CACHE_MINUTES", 10)
 
+# How long, in minutes, a platform that refused the server is not asked again.
+REFUSED_MINUTES = _int("REFUSED_MINUTES", 5)
+
 # Optional Netscape cookies file for yt-dlp (a Render secret file). Sign-in
 # cookies can get an account blocked; use a spare account if at all.
 COOKIES_FILE = os.environ.get("COOKIES_FILE") or None
