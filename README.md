@@ -78,7 +78,7 @@ npm install
 npm run tauri dev
 ```
 
-`npm run dev` alone opens the interface in a browser with sample data (no engines needed), which is handy for design work.
+`npm run dev` alone opens the interface in a browser with sample data (no engines needed), which is handy for design work. A banner says so: every link shows the same sample post and nothing is downloaded. Real downloads only work in the desktop app (`npm run tauri dev`, or an installer from Releases). A published web build of `app/` shows a "Saathvan is a desktop app" page instead; add `?demo` to its address to open the sample-data demo.
 
 Tests:
 

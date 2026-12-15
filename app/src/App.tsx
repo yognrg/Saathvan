@@ -41,7 +41,7 @@ function useOnline() {
   return online;
 }
 
-export function App({ api }: { api: Api }) {
+export function App({ api, demo = false }: { api: Api; demo?: boolean }) {
   const [screen, setScreen] = useState<Screen>("home");
   const [settings, setSettings] = useState<SettingsT | null>(null);
   const [engines, setEngines] = useState<EngineStatus[] | null>(null);
@@ -268,6 +268,17 @@ export function App({ api }: { api: Api }) {
         </header>
 
         <main className="main">
+          {demo && (
+            <div className="screen" style={{ paddingBottom: 0 }}>
+              <div className="banner" role="status">
+                <Icon name="info" />
+                <span className="t-small">
+                  <span className="t-strong">Demo mode.</span> This is running in a browser, so every link shows sample data and nothing is downloaded. Use the
+                  desktop app for real downloads.
+                </span>
+              </div>
+            </div>
+          )}
           {!online && screen !== "home" && (
             <div className="screen" style={{ paddingBottom: 0 }}>
               <div className="banner" role="status">

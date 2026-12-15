@@ -989,6 +989,31 @@ kbd {
   margin-top: var(--space-3);
 }
 
+/* Plain web build: Saathvan only downloads as a desktop app. */
+.desktop-only {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-bg);
+}
+
+.desktop-only .empty {
+  max-width: 460px;
+  background: var(--color-card);
+}
+
+.desktop-only-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.desktop-only-actions .btn {
+  text-decoration: none;
+}
+
 .banner {
   display: flex;
   align-items: center;

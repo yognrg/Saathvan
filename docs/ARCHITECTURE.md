@@ -22,7 +22,7 @@ Videos never pass through our servers. GitHub distributes the app, Vercel hosts 
 | File | Role |
 | --- | --- |
 | `styles/tokens.css` | Every colour, type style, spacing step, radius and motion value from the PRD |
-| `lib/api.ts` | The only bridge to Rust. Outside Tauri it loads `lib/mock.ts`, so the UI runs in a plain browser with sample data |
+| `lib/api.ts` | The only bridge to Rust. Outside Tauri it loads `lib/mock.ts`, so the UI runs in a plain browser with sample data and a demo banner. A production web build shows `screens/DesktopOnly.tsx` unless the address has `?demo` |
 | `lib/format.ts` | Preselection rules: default quality, audio and subtitle formats, Save all |
 | `screens/` | Home, Preview, Downloads (queue and history), Settings, First run |
 | `components/` | Buttons, chips, switch, dialog, toast, sponsor strip, icons |
