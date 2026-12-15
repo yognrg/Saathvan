@@ -84,46 +84,60 @@ Build a free desktop app, working title **Saathvan**, that saves anything in a p
 
 ## Design requirements
 
-The look is strict black and white, set in Satoshi, and inspired by Uber's Base system. Base is built on [white, black and an accent colour, with five core sizes on a 4 pixel grid](https://www.uber.com/ca/fr-ca/careers/design/work/design-platform/). We keep that discipline and use our own brand, icons and components.
+The look is quiet and paper-like: a warm off-white background, warm near-black ink, hairline borders and medium weights, set in Satoshi. It follows the minimal style of [ihatepdf.cv](https://ihatepdf.cv): one strong heading per screen, small grey labels for sections, and cards instead of heavy fills. We keep that restraint and use our own brand, icons and components. The tokens live in `app/src/styles/tokens.css`, and the website uses the same values.
 
 **Principles**
 
-- One main action per screen.
-- Flat surfaces: no gradients, and shadows only on menus and dialogs.
+- One main action per screen. The primary button is the only dark fill on a screen.
+- Flat surfaces: no gradients. Cards are separated by 1 px hairline borders, not shadows. Soft shadows only on menus and dialogs.
 - Content thumbnails and sponsor logos sit on neutral surfaces. Only media supplies colour.
+- Quiet type: section names are small grey overlines, not bold headings.
 
 | Colour token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Background | #FFFFFF | #000000 | Screens |
-| Surface | #F6F6F6 | #141414 | Inputs, cards |
-| Border | #E2E2E2 | #333333 | Dividers, outlines |
-| Text | #000000 | #FFFFFF | Headings, body |
-| Secondary text | #545454 | #AFAFAF | Hints, details |
-| Primary button | #000000 | #FFFFFF | Label in the opposite colour |
+| Background | #F7F5F0 | #0A0A0A | Screens |
+| Sidebar | #F9F8F5 | #0E0E0E | App navigation |
+| Card | #FCFBF9 | #121212 | Inputs, cards, list groups |
+| Hover / active | ink at 5% / 8% | paper at 5% / 8% | Nav items, ghost buttons |
+| Pressed / disabled fill | #E5E4DF | #262421 | Disabled primary button |
+| Border | ink at 8% | paper at 8% | Hairline dividers and card outlines |
+| Strong border | ink at 14% | paper at 16% | Secondary buttons, chips, tags |
+| Text | #1C1915 | #F7F5F0 | Headings, titles |
+| Secondary text | #52504E | #BDBAB4 | Body copy |
+| Muted text | #6F6D6A | #8F8C87 | Hints, details, overlines |
+| Primary button | #1C1915 | #F7F5F0 | Label in the background colour |
 | Error | #C4121F | #FF6B6B | Errors only, with icon and text |
 
-| Text style (Satoshi) | Size / line height | Weight |
-| --- | --- | --- |
-| Display | 36 / 44 px | 900 |
-| Heading | 24 / 32 px | 700 |
-| Body | 16 / 24 px | 400 |
-| Label and button | 14 / 20 px | 700 |
-| Caption | 12 / 16 px | 500 |
+"Ink" is #1C1915 and "paper" is #F7F5F0. Muted text is #6F6D6A rather than a lighter grey so it keeps 4.5 to 1 contrast on the background.
+
+| Text style (Satoshi) | Size / line height | Weight | Tracking |
+| --- | --- | --- | --- |
+| Display | 48 px / 1.05 (36 px on the website below 760 px) | 600 | -0.04 em |
+| Heading | 24 px / 1.5 | 600 | -0.03 em |
+| Title | 14 / 20 px | 500 | |
+| Body | 15.5 px / 1.625 | 400 | |
+| Label and button | 14 / 20 px | 500 | |
+| Small | 13.5 / 20 px | 400 | |
+| Caption | 12.5 / 18 px | 400 | |
+| Overline (section labels) | 11.5 / 16 px | 500 | |
+
+Satoshi has no 600 weight, so headings render in its 700; the system fallback uses a true 600.
 
 **Layout and shape**
 
-- Spacing steps: 4, 8, 12, 16, 24, 32 and 48 px.
-- Corners: 8 px for inputs and cards, fully rounded for buttons and chips.
-- Controls are at least 44 px high. Icons are 24 px line icons.
+- Spacing steps: 4, 8, 12, 16, 20, 32, 48 and 64 px.
+- Corners: 6 px for tags, checkboxes and key hints, 8 px for chips and nav items, 12 px for buttons, inputs and sponsor logos, 16 px for cards and empty sponsor slots, 20 px for dialogs. No pill shapes.
+- Controls are at least 44 px high; small buttons are 36 px. Sidebar rows are 40 px, inside a 248 px sidebar. Icons are 18 px line icons with a 1.75 stroke.
+- App layout: a left sidebar (brand, Paste a link, Downloads, History, Settings, then Sponsor a slot and Report a problem at the bottom) and a 56 px top bar with a breadcrumb and the light or dark toggle. At 960 px wide or less the sidebar folds to a 64 px icon rail.
 - Window: 1080 by 720 px by default, 800 by 600 px minimum.
 
-**Components:** paste field, primary and secondary buttons, format chips, media tile with checkbox, progress row, toast, dialog, settings row and sponsor strip.
+**Components:** paste field, primary, secondary and ghost buttons, format chips, tags, media tile with checkbox, progress row, list card, segmented control, toast, dialog, settings row and sponsor strip. Filled sponsor slots are bordered cards; open slots have a dashed border, a small plus and "Your logo here", with an "Advertise here" link beside the "Sponsored by" label.
 
-**States:** every component has default, hover, pressed, focus and disabled. Screens also cover empty, loading, error and offline.
+**States:** every component has default, hover, pressed, focus and disabled. Screens also cover empty, loading, error and offline. Empty states use a dashed card with a small icon tile.
 
 **Motion:** 150 to 250 ms with ease out. Respect the reduced motion setting.
 
-**Accessibility:** text contrast of at least 4.5 to 1, a visible 2 px focus ring, full keyboard use, and no meaning carried by colour alone.
+**Accessibility:** text contrast of at least 4.5 to 1, a visible 2 px focus ring with a 2 px gap, full keyboard use, and no meaning carried by colour alone.
 
 **Font rule:** get Satoshi from [Fontshare](https://www.fontshare.com/fonts/satoshi). Do not commit the font files to the public repository. Fall back to the system sans serif.
 

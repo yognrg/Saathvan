@@ -7,7 +7,7 @@ Thanks for helping. Saathvan is built and maintained by one person, so small, fo
 - **No copyrighted examples.** Don't put links to other people's posts, or their media, in code, tests, docs, issues or screenshots. Use your own content, openly licensed content, or made-up data like the fixtures in `app/src-tauri/src/parse_*.rs`.
 - **Public content only.** Saathvan will not bypass DRM, paywalls or private accounts. Pull requests that do will be closed.
 - **No tracking.** No analytics, ads SDKs, remote scripts or tracking pixels.
-- **Keep the design strict.** Black and white, Satoshi, the tokens in `app/src/styles/tokens.css`. Only media and sponsor logos bring colour.
+- **Keep the design quiet.** Warm paper and ink, hairline borders, Satoshi, and the tokens in `app/src/styles/tokens.css` (see the design section of `docs/PRD.md`). Only media and sponsor logos bring colour.
 
 ## Set up
 
