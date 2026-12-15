@@ -1,6 +1,6 @@
 # Architecture
 
-Videos never pass through our servers. GitHub distributes the app, Vercel hosts only the website, and every download runs on the user's computer.
+Saathvan has two front doors. The **website** downloads through a small server of ours on Render; the **desktop app** runs every download on the user's computer. GitHub distributes the app and Vercel hosts the static website.
 
 ```
  Website (Vercel)          GitHub                       User's computer
@@ -61,7 +61,21 @@ Videos never pass through our servers. GitHub distributes the app, Vercel hosts 
 
 ## Website (`website/`)
 
-A static Next.js page on Vercel: what Saathvan does, download links to GitHub Releases, checksum instructions, the permission notice and the sponsor strip. It has no downloader, no database and no tracking. (A server downloader would breach Vercel's acceptable use policy and be blocked by platforms; see the PRD.)
+A static Next.js page on Vercel with the downloader (`app/Downloader.tsx`): paste a link, preview what the post offers, download one item at a time. It calls the download server at `NEXT_PUBLIC_API_URL`; without it the page says downloads aren't switched on. It also links the desktop app, the sponsor strip and checksum instructions. No database and no tracking.
+
+## Download server (`server/`)
+
+FastAPI on Render (Docker: Python, yt-dlp with yt-dlp-ejs, gallery-dl, FFmpeg, and Deno, which yt-dlp needs for YouTube).
+
+| Module | Job |
+| --- | --- |
+| `urls.py` | Accepts only links to supported platforms on public addresses, so the server can't be used to reach internal services |
+| `engines.py` | Preview with yt-dlp or gallery-dl (photo-first platforms try gallery-dl first) and download one item: video by height, audio as MP3 or M4A, thumbnail as JPG, subtitles as SRT or VTT, or one photo |
+| `jobs.py` | Download queue: a few jobs at once, one per visitor, files deleted after 30 minutes |
+| `errors.py` | Engine errors to plain messages, like the desktop app's |
+| `main.py` | HTTP API, CORS for the website, rate limit on previews |
+
+Flow: `POST /api/probe` → the page shows the choices → `POST /api/downloads` starts a job → the page polls `GET /api/downloads/{id}` → `GET /api/downloads/{id}/file` sends the file as an attachment. yt-dlp's generic extractor is off, and a file size cap applies. See `server/README.md`.
 
 ## Not in version 1
 

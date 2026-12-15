@@ -13,3 +13,8 @@ app/src-tauri/gen/
 *.woff2
 *.otf
 *.ttf
+
+# Build and test caches
+*.tsbuildinfo
+__pycache__/
+.pytest_cache/
