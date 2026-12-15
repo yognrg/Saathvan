@@ -771,8 +771,21 @@ kbd {
 
 .tile-body {
   display: grid;
+  /* minmax(0, 1fr) keeps long titles and menus inside the tile instead of widening it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.tile-body > * {
+  min-width: 0;
+}
+
+.tile-body .select-chip {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tile-title {
