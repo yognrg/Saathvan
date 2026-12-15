@@ -1,0 +1,98 @@
+/* Saathvan design tokens.
+   Quiet, paper-like minimalism: warm off-white surfaces, warm ink, hairline
+   borders, medium weights, soft radii. Only media and sponsor logos bring colour. */
+
+:root {
+  /* Colour (light) */
+  --color-bg: #f7f5f0;
+  --color-sidebar: #f9f8f5;
+  --color-card: #fcfbf9;
+  --color-hover: rgba(28, 25, 21, 0.05);
+  --color-active: rgba(28, 25, 21, 0.08);
+  --color-pressed: #e5e4df;
+  --color-border: rgba(28, 25, 21, 0.08);
+  --color-border-strong: rgba(28, 25, 21, 0.14);
+  --color-text: #1c1915;
+  --color-text-secondary: #52504e;
+  --color-text-muted: #6f6d6a;
+  --color-primary: #1c1915;
+  --color-on-primary: #f7f5f0;
+  --color-error: #c4121f;
+  --color-focus: #1c1915;
+  --color-scrim: rgba(28, 25, 21, 0.32);
+
+  /* Type: Satoshi, falling back to the system sans serif. Medium weights, tight headings. */
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-display: 600 48px/1.05 var(--font-sans);
+  --tracking-display: -0.04em;
+  --text-heading: 600 24px/1.5 var(--font-sans);
+  --tracking-heading: -0.03em;
+  --text-title: 500 14px/20px var(--font-sans);
+  --text-body: 400 15.5px/1.625 var(--font-sans);
+  --text-label: 500 14px/20px var(--font-sans);
+  --text-small: 400 13.5px/20px var(--font-sans);
+  --text-caption: 400 12.5px/18px var(--font-sans);
+  --text-overline: 500 11.5px/16px var(--font-sans);
+
+  /* Spacing steps on a 4 px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --control-height: 44px;
+  --nav-height: 40px;
+  --icon-size: 18px;
+  --sidebar-width: 248px;
+  --topbar-height: 56px;
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+
+  /* Shadows only on menus and dialogs, and soft */
+  --shadow-overlay: 0 1px 2px rgba(28, 25, 21, 0.04), 0 12px 32px rgba(28, 25, 21, 0.1);
+
+  /* Motion: 150 to 250 ms, ease out */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0a0a0a;
+  --color-sidebar: #0e0e0e;
+  --color-card: #121212;
+  --color-hover: rgba(247, 245, 240, 0.05);
+  --color-active: rgba(247, 245, 240, 0.08);
+  --color-pressed: #262421;
+  --color-border: rgba(247, 245, 240, 0.08);
+  --color-border-strong: rgba(247, 245, 240, 0.16);
+  --color-text: #f7f5f0;
+  --color-text-secondary: #bdbab4;
+  --color-text-muted: #8f8c87;
+  --color-primary: #f7f5f0;
+  --color-on-primary: #1c1915;
+  --color-error: #ff6b6b;
+  --color-focus: #f7f5f0;
+  --color-scrim: rgba(0, 0, 0, 0.6);
+  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

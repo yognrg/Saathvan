@@ -1,0 +1,34 @@
+name: A platform stopped working
+description: Links from a platform fail or show the wrong items.
+labels: ["platform"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste links to other people's private posts. A public post, your own post, or a description is fine.
+        First try **Settings → Update engines**: most platform breakages are fixed that way.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [YouTube, Instagram, X, Pinterest, Facebook, Reddit, Threads, Other]
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Example public link (optional)
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The message Saathvan showed. Open "Details" under the error and paste that line too.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Saathvan version, OS, and the engine versions from Settings → Updates.
+    validations:
+      required: true

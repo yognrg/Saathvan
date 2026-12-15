@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the Saathvan window may do. Opening files goes through Rust commands that only allow files Saathvan saved.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "dialog:allow-message",
+    "dialog:allow-ask",
+    "clipboard-manager:allow-read-text",
+    "opener:allow-open-url"
+  ]
+}
