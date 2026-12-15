@@ -33,6 +33,7 @@ after `FILE_TTL_MINUTES`.
 | `PROBES_PER_MINUTE` | `12` | Previews per visitor per minute |
 | `FILE_TTL_MINUTES` | `30` | How long a finished file stays available |
 | `PREVIEW_CACHE_MINUTES` | 10 | How long a preview is remembered. A download soon after a preview reuses it instead of asking the platform again |
+| `REFUSED_MINUTES` | 5 | After a platform refuses the server (YouTube and Instagram often do), how long further previews for it fail at once instead of asking again |
 | `CACHE_DIR` | temp folder | Where yt-dlp keeps YouTube's solved player code between requests |
 | `COOKIES_FILE` | none | Optional cookies file for yt-dlp and gallery-dl (a Render secret file). Use a spare account: platforms can block accounts used this way |
 

@@ -113,6 +113,35 @@ def _recall(url: str) -> tuple[dict[str, Any], dict[str, Any] | None] | None:
 def clear_cache() -> None:
     with _cache_lock:
         _cache.clear()
+        _refused.clear()
+
+
+# ---------- Platforms refusing the server ----------
+
+# When a platform refuses the server's address (YouTube and Instagram do this
+# to datacenters), asking again a minute later fails the same way, only
+# slowly. Remember the refusal for a few minutes and answer at once.
+_refused: dict[str, tuple[float, str]] = {}
+
+
+def _refusal(platform: str) -> str | None:
+    with _cache_lock:
+        entry = _refused.get(platform)
+        if not entry:
+            return None
+        at, message = entry
+        if time.time() - at > config.REFUSED_MINUTES * 60:
+            del _refused[platform]
+            return None
+        return message
+
+
+def _note_refusal(platform: str, message: str) -> None:
+    from .errors import friendly
+
+    if friendly(message)[0] == "blocked":
+        with _cache_lock:
+            _refused[platform] = (time.time(), message)
 
 
 # ---------- Preview ----------
@@ -304,6 +333,9 @@ def probe(link: Link) -> dict[str, Any]:
     cached = _recall(link.url)
     if cached:
         return copy.deepcopy(cached[0])
+    refused = _refusal(link.platform)
+    if refused:
+        raise EngineError(refused)
     errors: list[str] = []
     order: list[Callable[[], dict[str, Any]]] = []
 
@@ -313,6 +345,10 @@ def probe(link: Link) -> dict[str, Any]:
             # A preview lists formats; it must not fail just because none of
             # them suits the default download choice.
             opts = {**_base_options(), "skip_download": True, "logger": log, "ignore_no_formats_error": True}
+            if link.platform in VIDEO_ONLY:
+                # A refusal doesn't change on retry; retrying only made people
+                # wait about 25 seconds for the error.
+                opts["extractor_retries"] = 0
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(link.url, download=False)
         except yt_dlp.utils.DownloadError as e:
@@ -351,7 +387,9 @@ def probe(link: Link) -> dict[str, Any]:
                 break
         except subprocess.TimeoutExpired:
             errors.append("Timed out")
-    raise EngineError("\n".join(errors))
+    message = "\n".join(errors)
+    _note_refusal(link.platform, message)
+    raise EngineError(message)
 
 
 # ---------- Download ----------

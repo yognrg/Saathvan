@@ -13,6 +13,9 @@ from app.errors import detail, friendly
         ("ERROR: HTTP Error 429: Too Many Requests", "blocked"),
         ("ERROR: Unsupported URL: https://x", "unsupported"),
         ("ERROR: This video is DRM protected", "drm"),
+        ("ERROR: [youtube] abc: Failed to extract any player response; please report this issue", "blocked"),
+        ("ERROR: [Instagram] abc: The webpage request was redirected to the login page. "
+         "You have exceeded the rate-limit for accessing posts anonymously.", "blocked"),
         ("weird failure", "unknown"),
     ],
 )

@@ -85,3 +85,40 @@ def test_requested_format_error_is_blocked():
     from app import errors
 
     assert errors.friendly("ERROR: [youtube] abc: Requested format is not available")[0] == "blocked"
+
+
+def test_refusing_platform_answers_at_once(monkeypatch):
+    """After YouTube refuses the server, the next YouTube preview fails without asking it again."""
+    import pytest
+
+    from app import engines, errors
+
+    engines.clear_cache()
+    calls = []
+
+    class RefusingYDL:
+        def __init__(self, opts):
+            assert opts["extractor_retries"] == 0
+            self.log = opts["logger"]
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            pass
+        def extract_info(self, url, download=False):
+            calls.append(url)
+            self.log.error("ERROR: [youtube] abc: Failed to extract any player response")
+            raise engines.yt_dlp.utils.DownloadError("failed")
+
+    monkeypatch.setattr(engines.yt_dlp, "YoutubeDL", RefusingYDL)
+    other = Link("https://www.youtube.com/watch?v=def", "youtube", "YouTube")
+    for link in (LINK, other):
+        with pytest.raises(engines.EngineError) as e:
+            engines.probe(link)
+        assert errors.friendly(str(e.value))[0] == "blocked"
+    assert calls == [LINK.url]
+
+    # Other platforms are still asked.
+    pin = Link("https://www.pinterest.com/pin/1/", "pinterest", "Pinterest")
+    monkeypatch.setattr(engines, "_from_gallery_dl", lambda link: {"items": [{"id": "photo-1"}]})
+    assert engines.probe(pin)["items"]
+    engines.clear_cache()
