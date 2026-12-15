@@ -7,7 +7,8 @@ import re
 _RULES: list[tuple[str, list[str], str]] = [
     ("drm", ["drm protected", "drm-protected", "is drm", "widevine"],
      "This video is protected (DRM), so it can't be saved."),
-    ("blocked", ["not a bot", "http error 429", "too many requests", "rate-limit", "rate limit"],
+    ("blocked", ["not a bot", "http error 429", "too many requests", "rate-limit", "rate limit",
+                 "no playable formats", "requested format is not available", "po token"],
      "The platform is limiting downloads from our server right now. Try again later, or use the desktop app, which downloads from your own connection."),
     ("region", ["not available in your country", "geo restrict", "geo-restrict", "blocked it in your country",
                 "not available from your location", "available in your country"],

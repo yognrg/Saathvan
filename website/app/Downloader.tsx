@@ -82,6 +82,34 @@ export function Downloader() {
   const [busy, setBusy] = useState(false);
   const [post, setPost] = useState<Post | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  // The free server sleeps when nobody uses it. Wake it as soon as the page
+  // opens, so it's ready by the time someone has pasted a link.
+  const [awake, setAwake] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!API) return;
+    let stopped = false;
+    const ping = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch(`${API}/health`, { cache: "no-store" })
+        .then((r) => !stopped && r.ok && setAwake(true))
+        .catch(() => {});
+    };
+    ping();
+    const keep = setInterval(ping, 10 * 60 * 1000);
+    return () => {
+      stopped = true;
+      clearInterval(keep);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!busy) return;
+    setSeconds(0);
+    const tick = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(tick);
+  }, [busy]);
 
   if (!API) {
     return (
@@ -99,6 +127,7 @@ export function Downloader() {
     setPost(null);
     try {
       setPost(await call<Post>("/api/probe", { method: "POST", body: JSON.stringify({ url: text.trim() }) }));
+      setAwake(true);
     } catch (p) {
       setProblem(p as Problem);
     } finally {
@@ -138,7 +167,15 @@ export function Downloader() {
         </button>
       </form>
 
-      {busy && <p className="caption dl-status">Fetching the post. This can take a few seconds.</p>}
+      {busy && (
+        <p className="caption dl-status" role="status">
+          {seconds < 5
+            ? "Fetching the post…"
+            : !awake
+              ? `Waking up the download server (${seconds}s). After a quiet spell this takes up to a minute; the next previews are quicker.`
+              : `Still working (${seconds}s). Some platforms are slow to answer.`}
+        </p>
+      )}
 
       {problem && (
         <div className="dl-card dl-problem" role="alert">

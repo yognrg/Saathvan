@@ -25,6 +25,8 @@ async def lifespan(app: FastAPI):
     # Files from a previous run are never served again.
     shutil.rmtree(ROOT, ignore_errors=True)
     os.makedirs(ROOT, exist_ok=True)
+    os.makedirs(config.CACHE_DIR, exist_ok=True)
+    await asyncio.to_thread(engines.warm_up)
     task = asyncio.create_task(jobs.sweeper())
     yield
     task.cancel()

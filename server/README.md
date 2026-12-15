@@ -32,6 +32,8 @@ after `FILE_TTL_MINUTES`.
 | `MAX_JOBS_PER_IP` | `1` | Downloads at once, per visitor |
 | `PROBES_PER_MINUTE` | `12` | Previews per visitor per minute |
 | `FILE_TTL_MINUTES` | `30` | How long a finished file stays available |
+| `PREVIEW_CACHE_MINUTES` | 10 | How long a preview is remembered. A download soon after a preview reuses it instead of asking the platform again |
+| `CACHE_DIR` | temp folder | Where yt-dlp keeps YouTube's solved player code between requests |
 | `COOKIES_FILE` | none | Optional cookies file for yt-dlp and gallery-dl (a Render secret file). Use a spare account: platforms can block accounts used this way |
 
 ## Known limits

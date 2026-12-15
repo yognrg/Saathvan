@@ -14,7 +14,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, main
+from app import config, engines, main
 
 pytestmark = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
 
@@ -41,6 +41,7 @@ def client(monkeypatch):
     monkeypatch.setattr(config, "TEST_MODE", True)
     monkeypatch.setattr(config, "PROBES_PER_MINUTE", 100)
     main._probe_times.clear()
+    engines.clear_cache()
     with TestClient(main.app) as c:
         yield c
 
@@ -111,3 +112,32 @@ def test_rate_limit(client, monkeypatch):
 
 def test_expired_file(client):
     assert client.get("/api/downloads/nope/file").status_code == 404
+
+
+def test_download_reuses_preview(client, media_server, monkeypatch):
+    """A download right after a preview doesn't ask the platform again."""
+    url = f"{media_server}/clip.mp4"
+    assert client.post("/api/probe", json={"url": url}).status_code == 200
+
+    calls = []
+    real = engines.yt_dlp.YoutubeDL.extract_info
+    monkeypatch.setattr(engines.yt_dlp.YoutubeDL, "extract_info", lambda self, *a, **k: calls.append(a) or real(self, *a, **k))
+
+    # A second preview comes from memory.
+    assert client.post("/api/probe", json={"url": url}).status_code == 200
+    r = client.post("/api/downloads", json={"url": url, "item": "video"})
+    job = wait_for(client, r.json()["id"])
+    assert job["state"] == "done", job
+    assert calls == []
+
+
+def test_expired_preview_falls_back(client, media_server):
+    """If the links in a remembered preview no longer work, the download asks again."""
+    url = f"{media_server}/clip.mp4"
+    assert client.post("/api/probe", json={"url": url}).status_code == 200
+    _, result, info = engines._cache[url]
+    info = dict(info, url=f"{media_server}/gone.mp4", formats=[dict(f, url=f"{media_server}/gone.mp4") for f in info.get("formats") or []])
+    engines._cache[url] = (time.time(), result, info)
+    r = client.post("/api/downloads", json={"url": url, "item": "video"})
+    job = wait_for(client, r.json()["id"])
+    assert job["state"] == "done", job

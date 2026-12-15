@@ -6,11 +6,15 @@ subtitles, photos). A download fetches one of those into a temporary folder.
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import shutil
 import subprocess
 import sys
+import threading
+import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
@@ -38,7 +42,7 @@ def _base_options() -> dict[str, Any]:
         "noplaylist": True,
         "socket_timeout": 20,
         "retries": 3,
-        "cachedir": False,
+        "cachedir": config.CACHE_DIR,
         # Never fall back to treating an arbitrary page as a video source.
         "allowed_extractors": ["default"] if config.TEST_MODE else ["default", "-generic"],
     }
@@ -64,6 +68,51 @@ class _Logger:
 
     def error(self, msg: str) -> None:
         self.lines.append(msg)
+
+
+def warm_up() -> None:
+    """Load the extractors people use most, so the first preview doesn't pay for it."""
+    from yt_dlp.extractor import get_info_extractor
+
+    for name in ("Youtube", "Instagram", "Twitter", "Facebook", "Reddit", "Vimeo", "TikTok"):
+        try:
+            get_info_extractor(name)
+        except Exception:
+            pass
+    with yt_dlp.YoutubeDL(_base_options()):
+        pass
+
+
+# ---------- Preview cache ----------
+
+_MAX_CACHED = 64
+_cache: "OrderedDict[str, tuple[float, dict[str, Any], dict[str, Any] | None]]" = OrderedDict()
+_cache_lock = threading.Lock()
+
+
+def _remember(url: str, result: dict[str, Any], info: dict[str, Any] | None) -> None:
+    with _cache_lock:
+        _cache[url] = (time.time(), result, info)
+        _cache.move_to_end(url)
+        while len(_cache) > _MAX_CACHED:
+            _cache.popitem(last=False)
+
+
+def _recall(url: str) -> tuple[dict[str, Any], dict[str, Any] | None] | None:
+    with _cache_lock:
+        entry = _cache.get(url)
+        if not entry:
+            return None
+        at, result, info = entry
+        if time.time() - at > config.PREVIEW_CACHE_MINUTES * 60:
+            del _cache[url]
+            return None
+        return result, info
+
+
+def clear_cache() -> None:
+    with _cache_lock:
+        _cache.clear()
 
 
 # ---------- Preview ----------
@@ -245,35 +294,55 @@ def _gallery_creator(meta: dict[str, Any]) -> str | None:
     return None
 
 
+# Sites gallery-dl can't read, so only yt-dlp is tried.
+VIDEO_ONLY = {"youtube", "vimeo", "twitch", "soundcloud"}
 GALLERY_FIRST = {"instagram", "pinterest", "threads", "tumblr", "x", "reddit"}
 
 
 def probe(link: Link) -> dict[str, Any]:
     """Everything the post offers. Raises EngineError with the engine's message."""
+    cached = _recall(link.url)
+    if cached:
+        return copy.deepcopy(cached[0])
     errors: list[str] = []
     order: list[Callable[[], dict[str, Any]]] = []
 
     def via_ytdlp() -> dict[str, Any]:
         log = _Logger()
         try:
-            with yt_dlp.YoutubeDL({**_base_options(), "skip_download": True, "logger": log}) as ydl:
+            # A preview lists formats; it must not fail just because none of
+            # them suits the default download choice.
+            opts = {**_base_options(), "skip_download": True, "logger": log, "ignore_no_formats_error": True}
+            with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(link.url, download=False)
         except yt_dlp.utils.DownloadError as e:
             raise EngineError("\n".join(log.lines) or str(e)) from None
         if not info:
             raise EngineError("No media found")
         result = _from_ytdlp(info, link)
+        if link.platform in VIDEO_ONLY and not any(i["kind"] in ("video", "audio") for i in result["items"]):
+            # YouTube does this to servers it suspects: the page loads, but
+            # with no video or sound to download.
+            raise EngineError("ERROR: the platform returned no playable formats to the server")
         if not result["items"]:
             raise EngineError("No media found")
+        _remember(link.url, result, ydl.sanitize_info(info))
         return result
 
     def via_gallery() -> dict[str, Any]:
-        return _from_gallery_dl(link)
+        result = _from_gallery_dl(link)
+        _remember(link.url, result, None)
+        return result
 
-    order = [via_gallery, via_ytdlp] if link.platform in GALLERY_FIRST else [via_ytdlp, via_gallery]
+    if link.platform in VIDEO_ONLY:
+        order = [via_ytdlp]  # gallery-dl doesn't handle these sites.
+    elif link.platform in GALLERY_FIRST:
+        order = [via_gallery, via_ytdlp]
+    else:
+        order = [via_ytdlp, via_gallery]
     for attempt in order:
         try:
-            return attempt()
+            return copy.deepcopy(attempt())
         except EngineError as e:
             errors.append(str(e))
             # A removed or private post won't appear with the other engine.
@@ -367,9 +436,22 @@ def download(link: Link, choice: Choice, folder: str, on_progress: Callable[[Pro
     else:
         raise EngineError("Unknown item")
 
+    cached = _recall(link.url)
+    info = cached[1] if cached else None
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            ydl.extract_info(link.url, download=True)
+        if info is not None:
+            # Reuse the preview: no second round trip to the platform.
+            try:
+                with yt_dlp.YoutubeDL(opts) as ydl:
+                    ydl.process_ie_result(copy.deepcopy(info), download=True)
+            except yt_dlp.utils.DownloadError:
+                # The links in the preview may have expired; ask again.
+                log.lines.clear()
+                _clear_folder(folder)
+                info = None
+        if info is None:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.extract_info(link.url, download=True)
     except yt_dlp.utils.DownloadError as e:
         raise EngineError("\n".join(log.lines) or str(e)) from None
 
@@ -378,6 +460,13 @@ def download(link: Link, choice: Choice, folder: str, on_progress: Callable[[Pro
         # yt-dlp skips files over max_filesize without failing.
         raise EngineError("\n".join(log.lines) or "File is larger than max-filesize, or nothing was saved")
     return files
+
+
+def _clear_folder(folder: str) -> None:
+    for name in os.listdir(folder):
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            os.remove(path)
 
 
 def _download_photo(link: Link, choice: Choice, folder: str) -> list[str]:
