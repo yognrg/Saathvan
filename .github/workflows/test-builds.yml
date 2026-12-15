@@ -1,0 +1,69 @@
+# Builds unsigned Windows and macOS installers for every pull request and push
+# to main, and attaches them to the workflow run as artifacts. Use them to try
+# the real desktop app (real downloads need it; a browser only shows the demo)
+# before a release exists. Releases still come from release.yml on a v* tag.
+name: Test builds
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/test-builds.yml"]
+  pull_request:
+    paths: ["app/**", ".github/workflows/test-builds.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: "--bundles nsis,msi"
+          - name: macos-apple-silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            args: "--target aarch64-apple-darwin --bundles dmg"
+          - name: macos-intel
+            os: macos-latest
+            target: x86_64-apple-darwin
+            args: "--target x86_64-apple-darwin --bundles dmg"
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: npm ci
+        working-directory: app
+      # No tagName or releaseId, so tauri-action only builds; nothing is published.
+      - uses: tauri-apps/tauri-action@v0
+        with:
+          projectPath: app
+          args: ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: saathvan-${{ matrix.name }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            app/src-tauri/target/**/release/bundle/nsis/*.exe
+            app/src-tauri/target/**/release/bundle/msi/*.msi
+            app/src-tauri/target/**/release/bundle/dmg/*.dmg
