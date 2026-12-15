@@ -1,0 +1,26 @@
+# Render Blueprint for the Saathvan download server (server/).
+# In Render: New > Blueprint, pick this repository, then fill in ALLOWED_ORIGINS.
+services:
+  - type: web
+    name: saathvan-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # The website's address, so browsers may call the API. Add more, comma-separated.
+      - key: ALLOWED_ORIGINS
+        value: https://saathvan.vercel.app
+      - key: MAX_FILESIZE_MB
+        value: "500"
+      - key: MAX_ACTIVE_JOBS
+        value: "2"
+      - key: MAX_JOBS_PER_IP
+        value: "1"
+      - key: PROBES_PER_MINUTE
+        value: "12"
+      - key: FILE_TTL_MINUTES
+        value: "30"

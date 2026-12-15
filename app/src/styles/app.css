@@ -771,8 +771,21 @@ kbd {
 
 .tile-body {
   display: grid;
+  /* minmax(0, 1fr) keeps long titles and menus inside the tile instead of widening it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.tile-body > * {
+  min-width: 0;
+}
+
+.tile-body .select-chip {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tile-title {
@@ -974,6 +987,31 @@ kbd {
 
 .empty .btn {
   margin-top: var(--space-3);
+}
+
+/* Plain web build: Saathvan only downloads as a desktop app. */
+.desktop-only {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background: var(--color-bg);
+}
+
+.desktop-only .empty {
+  max-width: 460px;
+  background: var(--color-card);
+}
+
+.desktop-only-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.desktop-only-actions .btn {
+  text-decoration: none;
 }
 
 .banner {

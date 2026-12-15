@@ -1,3 +1,4 @@
+import { Downloader } from "./Downloader";
 import { SPONSORS, SPONSOR_CONTACT } from "./sponsors";
 
 const REPO = "https://github.com/yognrg/Saathvan";
@@ -27,8 +28,8 @@ export default function Home() {
         </a>
         <nav>
           <a href={REPO}>GitHub</a>
-          <a className="btn btn-primary btn-sm" href={RELEASES}>
-            Download
+          <a className="btn btn-secondary btn-sm" href="#desktop">
+            Desktop app
           </a>
         </nav>
       </header>
@@ -37,25 +38,18 @@ export default function Home() {
         <section className="hero">
           <h1>Paste a link. Keep the file.</h1>
           <p className="lead">
-            A free desktop app that saves the video, photos, thumbnail, audio, subtitles or text from a public post. No ads, no popups, no fake download buttons.
+            Save the video, audio, thumbnail, subtitles or photos from a public post. Free, no ads, no popups, no sign-up.
           </p>
-          <div className="actions">
-            <a className="btn btn-primary" href={RELEASES}>
-              Download for Windows
-            </a>
-            <a className="btn btn-secondary" href={RELEASES}>
-              Download for macOS
-            </a>
-          </div>
-          <p className="caption">Free and open source · Windows and macOS · Version 0.1</p>
+          <Downloader />
+          <p className="caption">Only public posts. Files are deleted from our server within 30 minutes.</p>
         </section>
 
         <section className="steps" aria-label="How it works">
           {[
-            ["1", "Paste a link", "Saathvan recognises the platform as you paste."],
-            ["2", "Preview everything", "Video, images, thumbnail, audio, subtitles and caption, all in one grid."],
-            ["3", "Tick and download", "Pick what you want, or Save all."],
-            ["4", "Open the file", "Saved straight to your computer, with a credit to the creator."],
+            ["1", "Paste a link", "From YouTube, Instagram, X, Pinterest, Facebook, Reddit and more."],
+            ["2", "Preview", "See the video qualities, audio, thumbnail, subtitles or photos the post offers."],
+            ["3", "Pick and download", "Choose the quality or format and press Download."],
+            ["4", "Keep the file", "It lands in your browser's downloads, named after the post."],
           ].map(([n, title, body]) => (
             <div className="step" key={n}>
               <span className="num">0{n}</span>
@@ -96,7 +90,7 @@ export default function Home() {
           <div>
             <h2>Private by design</h2>
             <p>
-              Downloads run on your own computer. Nothing passes through our servers, there's no account, and your history stays on your device.
+              No account and no tracking. Our server fetches the file for you, hands it to your browser and deletes it within 30 minutes. We don't keep a list of what anyone downloads.
             </p>
           </div>
           <div>
@@ -107,13 +101,21 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="install" id="install">
-          <h2>Installing</h2>
+        <section className="install" id="desktop">
+          <h2>Prefer an app?</h2>
           <p>
-            Version 1 installers aren't code signed yet, so your system will warn you once. On Windows choose <b>More info</b> then <b>Run anyway</b>. On macOS right-click Saathvan in Applications and choose <b>Open</b>.
+            The Saathvan desktop app downloads from your own internet connection, so it keeps working when a platform blocks our server, handles whole playlists and carousels at once, and can use your browser sign-in for posts that need it.
           </p>
+          <div className="actions">
+            <a className="btn btn-primary" href={RELEASES}>
+              Download for Windows
+            </a>
+            <a className="btn btn-secondary" href={RELEASES}>
+              Download for macOS
+            </a>
+          </div>
           <p>
-            Every release lists SHA-256 checksums. <a href={RELEASES}>GitHub Releases</a> is the only official source; copies elsewhere aren't ours.
+            Installers aren't code signed yet, so your system will warn you once. On Windows choose <b>More info</b> then <b>Run anyway</b>. On macOS right-click Saathvan in Applications and choose <b>Open</b>. Every release lists SHA-256 checksums, and <a href={RELEASES}>GitHub Releases</a> is the only official source.
           </p>
         </section>
       </main>

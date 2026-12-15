@@ -2,11 +2,14 @@
 
 <h1 align="center">Saathvan</h1>
 
-<p align="center">Paste a link. Keep the file.<br>A free desktop app that saves the video, photos, thumbnail, audio, subtitles or text from a public post. No ads, no popups, no fake buttons.</p>
+<p align="center">Paste a link. Keep the file.<br>A free website and desktop app that save the video, photos, thumbnail, audio, subtitles or text from a public post. No ads, no popups, no fake buttons.</p>
 
 ---
 
-Saathvan (from the Marathi word for storage) runs every download on **your own computer**. Nothing passes through our servers, there is no account, and your history never leaves your device.
+Saathvan (from the Marathi word for storage) comes two ways:
+
+- **The website** downloads in your browser: paste a link, preview, download. Our server fetches the file for you and deletes it within 30 minutes. No account, no list of what anyone downloads.
+- **The desktop app** runs every download on your own computer, so nothing passes through our servers. It keeps working when a platform blocks our server, and handles playlists, whole carousels and posts that need your sign-in.
 
 ## What it saves
 
@@ -68,6 +71,16 @@ winget install Gyan.FFmpeg
 
 Without FFmpeg, Saathvan still saves videos in single-file formats and audio as M4A; HD video with sound, MP3 and GIF need FFmpeg.
 
+## Run the website downloader
+
+The website (`website/`, on Vercel) is a static page. The downloading happens on a small server (`server/`: FastAPI, yt-dlp, gallery-dl, FFmpeg and Deno in Docker), deployed on Render.
+
+1. **Deploy the server on Render.** In Render choose **New → Blueprint**, pick this repository and apply `render.yaml`. It creates the `saathvan-api` web service. Check that `ALLOWED_ORIGINS` is your website's address (default `https://saathvan.vercel.app`), then wait for the first deploy and open `https://<your-service>.onrender.com/health`.
+2. **Point the website at it.** In Vercel, open the `saathvan` project → **Settings → Environment Variables**, add `NEXT_PUBLIC_API_URL` = `https://<your-service>.onrender.com` (no trailing slash), then redeploy.
+3. **Keep the engines fresh.** Platforms change often, and only a rebuild picks up the newest yt-dlp. Redeploy the server every week or two (Render → Manual Deploy → Clear build cache & deploy).
+
+Limits, settings and the API are described in [server/README.md](server/README.md). On Render's free plan the server sleeps when idle, so the first preview after a quiet spell takes about a minute.
+
 ## Develop
 
 Requirements: [Node.js 20+](https://nodejs.org), [Rust](https://rustup.rs), and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
@@ -78,7 +91,7 @@ npm install
 npm run tauri dev
 ```
 
-`npm run dev` alone opens the interface in a browser with sample data (no engines needed), which is handy for design work.
+`npm run dev` alone opens the interface in a browser with sample data (no engines needed), which is handy for design work. A banner says so: every link shows the same sample post and nothing is downloaded. Real downloads only work in the desktop app (`npm run tauri dev`, or an installer from Releases). A published web build of `app/` shows a "Saathvan is a desktop app" page instead; add `?demo` to its address to open the sample-data demo.
 
 Tests:
 
@@ -110,14 +123,16 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it fits together and [d
 app/                 Desktop app (Tauri 2 + React)
   src/               Interface: screens, components, design tokens
   src-tauri/src/     Rust: link detection, engines, queue, history, settings
-website/             Download page (Next.js on Vercel)
+website/             Website with the downloader (Next.js on Vercel)
+server/              Download server for the website (FastAPI + yt-dlp, Docker on Render)
+render.yaml          Render Blueprint for server/
 docs/                PRD and architecture notes
 ```
 
 ## Privacy
 
-- Downloads go straight from the platform to your computer.
-- Settings, history and optional browser sign-in stay on your device.
+- In the desktop app, downloads go straight from the platform to your computer, and settings, history and optional browser sign-in stay on your device.
+- On the website, our server fetches the file, hands it to your browser and deletes it within 30 minutes. It keeps no list of links or downloads and has no accounts.
 - Saathvan has no analytics in this version. Any future analytics will be anonymous, opt in, and never include links.
 
 ## Sponsors

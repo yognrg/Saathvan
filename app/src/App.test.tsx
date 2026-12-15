@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeAll, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { App } from "./App";
 import { createMockApi } from "./lib/mock";
+import { DesktopOnly } from "./screens/DesktopOnly";
 
 beforeAll(() => {
   window.matchMedia = ((q: string) => ({
@@ -9,6 +10,8 @@ beforeAll(() => {
     addListener() {}, removeListener() {}, dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 });
+
+afterEach(cleanup);
 
 describe("core flow", () => {
   it("shows the permission notice first, then pastes, previews and downloads", async () => {
@@ -47,5 +50,24 @@ describe("core flow", () => {
     fireEvent.change(screen.getByLabelText("Post link"), { target: { value: "https://www.instagram.com/private/post" } });
     fireEvent.click(screen.getByRole("button", { name: "Preview" }));
     expect(await screen.findByText(/This post is private/, {}, { timeout: 3000 })).toBeTruthy();
+  });
+});
+
+describe("running in a browser", () => {
+  it("says when it is showing sample data", async () => {
+    render(<App api={createMockApi()} demo />);
+    expect(await screen.findByText(/every link shows sample data and nothing is downloaded/)).toBeTruthy();
+  });
+
+  it("does not show the demo notice in the desktop app", async () => {
+    render(<App api={createMockApi()} />);
+    await screen.findByRole("button", { name: "I understand" });
+    expect(screen.queryByText(/sample data/)).toBeNull();
+  });
+
+  it("points a published web build to the desktop app", () => {
+    render(<DesktopOnly />);
+    expect(screen.getByRole("heading", { name: "Saathvan is a desktop app" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Download Saathvan/ }).getAttribute("href")).toBe("https://github.com/yognrg/Saathvan/releases/latest");
   });
 });

@@ -153,7 +153,10 @@ The app does all downloading locally, which keeps running costs low and keeps us
 | Engine | yt-dlp and gallery-dl, plus FFmpeg for merging and converting |
 | Installers and updates | GitHub Releases |
 | Website | Next.js on Vercel |
+| Website downloads | A FastAPI server with yt-dlp and FFmpeg on Render (`server/`), called by the website |
 | Database | None in v1 |
+
+**Website downloader (added after v1 by owner decision).** The owner chose to make the website download real links too, while keeping the desktop app. Vercel still hosts only the static page; the downloading runs on a separate server (`server/`, Docker on Render). The concerns below still apply and are why the desktop app stays:
 
 **Why not a web downloader on Vercel**
 
@@ -239,3 +242,4 @@ Success and speed are measured only from users who opt in to anonymous analytics
 | Code signing | v1 ships unsigned with checksums and install steps. Users will see a system warning |
 | Takedowns and support | Yog, through GitHub Issues and one contact email |
 | Contributions | README, contributing guide, issue templates and a private way to report security bugs |
+| Website downloads | Yes: the website downloads through our server on Render, with the desktop app kept as the fallback when platforms block the server. Check Render's terms before launch, and expect takedown requests to reach the server too |

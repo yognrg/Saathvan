@@ -67,3 +67,35 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: server/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt pytest httpx
+      # Includes real downloads through the API from a local server (no third-party media).
+      - run: pytest -q
+
+  server-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Render image
+        run: docker build -t saathvan-api server
+      - name: The image starts and has its tools
+        run: |
+          docker run -d --name api -p 10000:10000 saathvan-api
+          for i in $(seq 1 30); do curl -fs http://localhost:10000/health && break; sleep 1; done
+          curl -fs http://localhost:10000/api/info | tee info.json
+          grep -q '"ffmpeg":true' info.json
+          grep -q '"deno":true' info.json
+          docker rm -f api
