@@ -110,6 +110,39 @@ def test_rate_limit(client, monkeypatch):
     assert codes == [400, 400, 429]
 
 
+def test_fake_forwarded_for_does_not_reset_limit(client, monkeypatch):
+    monkeypatch.setattr(config, "PROBES_PER_MINUTE", 2)
+    codes = [
+        client.post(
+            "/api/probe",
+            json={"url": "nope"},
+            headers={"True-Client-IP": "203.0.113.7", "X-Forwarded-For": f"198.51.100.{i}, 10.0.0.1"},
+        ).status_code
+        for i in range(3)
+    ]
+    assert codes == [400, 400, 429]
+
+
+def test_client_ip_ignores_visitor_part_of_forwarded_for():
+    from starlette.requests import Request
+
+    def ip(headers):
+        raw = [(k.lower().encode(), v.encode()) for k, v in headers.items()]
+        return main.client_ip(Request({"type": "http", "headers": raw, "client": ("10.1.1.1", 5000)}))
+
+    assert ip({"True-Client-IP": "203.0.113.7", "X-Forwarded-For": "1.2.3.4"}) == "203.0.113.7"
+    assert ip({"X-Forwarded-For": "1.2.3.4, 203.0.113.7"}) == "203.0.113.7"
+    assert ip({}) == "10.1.1.1"
+
+
+def test_probe_table_forgets_idle_visitors(monkeypatch):
+    main._probe_times.clear()
+    for i in range(1001):
+        main._probe_times[f"old-{i}"].append(0.0)
+    main._rate_limit("new")
+    assert list(main._probe_times) == ["new"]
+
+
 def test_expired_file(client):
     assert client.get("/api/downloads/nope/file").status_code == 404
 

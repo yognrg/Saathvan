@@ -44,9 +44,14 @@ app.add_middleware(
 
 
 def client_ip(request: Request) -> str:
-    # Render puts the visitor's address first in X-Forwarded-For.
+    # Cloudflare, in front of Render, sets True-Client-IP and replaces any copy the visitor sends.
+    ip = request.headers.get("true-client-ip", "").strip()
+    if ip:
+        return ip
+    # Render appends to an X-Forwarded-For the visitor sent, so only the last entry was added by a proxy.
+    # It may be a proxy's own address, which makes visitors share a limit rather than escape it.
     forwarded = request.headers.get("x-forwarded-for", "")
-    return forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    return forwarded.split(",")[-1].strip() or (request.client.host if request.client else "unknown")
 
 
 _probe_times: dict[str, deque] = defaultdict(deque)
@@ -54,6 +59,10 @@ _probe_times: dict[str, deque] = defaultdict(deque)
 
 def _rate_limit(ip: str) -> None:
     now = time.time()
+    if len(_probe_times) > 1000:
+        # Forget visitors with no preview in the last minute, so the table can't grow forever.
+        for key in [k for k, q in _probe_times.items() if not q or q[-1] < now - 60]:
+            del _probe_times[key]
     q = _probe_times[ip]
     while q and q[0] < now - 60:
         q.popleft()

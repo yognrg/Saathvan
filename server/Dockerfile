@@ -17,6 +17,8 @@ COPY app ./app
 RUN useradd --create-home --uid 10001 saathvan
 USER saathvan
 
+# No --proxy-headers: uvicorn would take the client address from the visitor's own X-Forwarded-For.
+# app.main.client_ip picks the trusted address instead.
 ENV PORT=10000 PYTHONUNBUFFERED=1
 EXPOSE 10000
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]
