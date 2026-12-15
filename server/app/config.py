@@ -29,6 +29,14 @@ FILE_TTL_MINUTES = _int("FILE_TTL_MINUTES", 30)
 # Seconds a preview may take before it is abandoned.
 PROBE_TIMEOUT = _int("PROBE_TIMEOUT", 45)
 
+# Where yt-dlp keeps YouTube's solved player code between requests. Without
+# it every YouTube preview downloads and solves the player again (slow).
+CACHE_DIR = os.environ.get("CACHE_DIR") or os.path.join(__import__("tempfile").gettempdir(), "saathvan-cache")
+
+# How long a preview is remembered, in minutes. A download right after a
+# preview reuses it instead of asking the platform again.
+PREVIEW_CACHE_MINUTES = _int("PREVIEW_CACHE_MINUTES", 10)
+
 # Optional Netscape cookies file for yt-dlp (a Render secret file). Sign-in
 # cookies can get an account blocked; use a spare account if at all.
 COOKIES_FILE = os.environ.get("COOKIES_FILE") or None
