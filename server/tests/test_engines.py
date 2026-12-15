@@ -51,3 +51,37 @@ def test_video_format_prefers_mp4_and_caps_height():
     f = _video_format("720")
     assert f.startswith("bv*[height<=720][ext=mp4]+ba[ext=m4a]/")
     assert _video_format(None).startswith("bv*[height<=1080]")
+
+
+def test_youtube_without_formats_is_reported_as_blocked(monkeypatch):
+    """YouTube sometimes gives a server only storyboard images. Say so, and don't try gallery-dl."""
+    import pytest
+
+    from app import engines, errors
+
+    engines.clear_cache()
+    info = {"title": "A video", "thumbnail": "https://i.ytimg.com/x.jpg",
+            "formats": [{"format_id": "sb0", "ext": "mhtml", "vcodec": "none", "acodec": "none", "height": 90, "width": 160}]}
+
+    class FakeYDL:
+        def __init__(self, opts):
+            assert opts["ignore_no_formats_error"] is True
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            pass
+        def extract_info(self, url, download=False):
+            return info
+        sanitize_info = staticmethod(lambda i: i)
+
+    monkeypatch.setattr(engines.yt_dlp, "YoutubeDL", FakeYDL)
+    monkeypatch.setattr(engines, "_from_gallery_dl", lambda link: pytest.fail("gallery-dl was tried for YouTube"))
+    with pytest.raises(engines.EngineError) as e:
+        engines.probe(LINK)
+    assert errors.friendly(str(e.value))[0] == "blocked"
+
+
+def test_requested_format_error_is_blocked():
+    from app import errors
+
+    assert errors.friendly("ERROR: [youtube] abc: Requested format is not available")[0] == "blocked"

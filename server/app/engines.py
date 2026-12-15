@@ -294,6 +294,8 @@ def _gallery_creator(meta: dict[str, Any]) -> str | None:
     return None
 
 
+# Sites gallery-dl can't read, so only yt-dlp is tried.
+VIDEO_ONLY = {"youtube", "vimeo", "twitch", "soundcloud"}
 GALLERY_FIRST = {"instagram", "pinterest", "threads", "tumblr", "x", "reddit"}
 
 
@@ -308,13 +310,20 @@ def probe(link: Link) -> dict[str, Any]:
     def via_ytdlp() -> dict[str, Any]:
         log = _Logger()
         try:
-            with yt_dlp.YoutubeDL({**_base_options(), "skip_download": True, "logger": log}) as ydl:
+            # A preview lists formats; it must not fail just because none of
+            # them suits the default download choice.
+            opts = {**_base_options(), "skip_download": True, "logger": log, "ignore_no_formats_error": True}
+            with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(link.url, download=False)
         except yt_dlp.utils.DownloadError as e:
             raise EngineError("\n".join(log.lines) or str(e)) from None
         if not info:
             raise EngineError("No media found")
         result = _from_ytdlp(info, link)
+        if link.platform in VIDEO_ONLY and not any(i["kind"] in ("video", "audio") for i in result["items"]):
+            # YouTube does this to servers it suspects: the page loads, but
+            # with no video or sound to download.
+            raise EngineError("ERROR: the platform returned no playable formats to the server")
         if not result["items"]:
             raise EngineError("No media found")
         _remember(link.url, result, ydl.sanitize_info(info))
@@ -325,7 +334,12 @@ def probe(link: Link) -> dict[str, Any]:
         _remember(link.url, result, None)
         return result
 
-    order = [via_gallery, via_ytdlp] if link.platform in GALLERY_FIRST else [via_ytdlp, via_gallery]
+    if link.platform in VIDEO_ONLY:
+        order = [via_ytdlp]  # gallery-dl doesn't handle these sites.
+    elif link.platform in GALLERY_FIRST:
+        order = [via_gallery, via_ytdlp]
+    else:
+        order = [via_ytdlp, via_gallery]
     for attempt in order:
         try:
             return copy.deepcopy(attempt())
